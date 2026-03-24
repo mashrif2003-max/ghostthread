@@ -10,14 +10,14 @@
 <body>
 
 <h1 class="logo">
-    <span class="ghost">👻</span> GhostThread
+    <span class="ghost" id="ghostToggle" style="cursor:pointer;">👻</span> GhostThread
 </h1>
 
 <p class="tagline">No Login. No Profile. Just Conversation.</p>
+<p id="ghostCounter">👻 0 ghosts haunting this thread</p>
 
 <div class="sidebar">
     <button id="feedBtn">Feed</button>
-    <button id="postBtn">Post</button>
 </div>
 
 <!-- Feed Section -->
@@ -26,9 +26,10 @@
     require_once "config/db.php";
     $user_hash = md5($_SERVER['REMOTE_ADDR'] . session_id());
 
-    $sql = "SELECT posts.id, posts.content, 
-                   COUNT(likes.id) AS like_count,
-                   MAX(likes.user_hash=?) AS liked
+   $sql = "SELECT posts.id, posts.content, posts.ghost_name,
+               COUNT(likes.id) AS like_count,
+               MAX(likes.user_hash=?) AS liked
+        
             FROM posts
             LEFT JOIN likes ON posts.id = likes.post_id
             GROUP BY posts.id
@@ -41,7 +42,8 @@
 
     while ($row = $result->fetch_assoc()) {
         echo "<div class='post' id='post-{$row['id']}'>";
-        echo "<p>" . htmlspecialchars($row['content']) . "</p>";
+       echo "<div class='ghost-name'>👻 " . htmlspecialchars($row['ghost_name']) . "</div>";
+       echo "<p class='" . ($row['whisper'] ? "whisper" : "") . "'>" . htmlspecialchars($row['content']) . "</p>";
 
         // Like button
         $heart = $row['liked'] ? "❤️" : "🤍";
@@ -76,12 +78,18 @@
 <!-- Post Box -->
 <div id="post-box" style="display:none;">
     <button class="close-btn">✖</button>
+
     <textarea id="newPost" placeholder="Write your anonymous thought..."></textarea>
+
+    <label>
+        <input type="checkbox" id="whisperMode">
+        👻 Post as Whisper
+    </label>
+
     <button onclick="submitPost()">
         <i class="bi bi-send-fill"></i>
     </button>
 </div>
-
 <script src="assets/js/main.js"></script>
 </body>
 </html>
